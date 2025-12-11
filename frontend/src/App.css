@@ -1,0 +1,11 @@
+/* Dark Neon Global Styling */
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: radial-gradient(circle at top, #101020, #000000);
+  color: #fff;
+}
+
+a {
+  text-decoration: none;
+}
