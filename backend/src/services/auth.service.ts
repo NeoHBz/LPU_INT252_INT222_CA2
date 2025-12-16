@@ -4,13 +4,19 @@ import jwt from "jsonwebtoken";
 import { config } from "../config/index.js";
 import prisma from "../config/database.js";
 import { UnauthorizedError, ValidationError } from "../utils/errors.js";
-import type { LoginInput, RegisterInput, UserResponse } from "../validators/auth.validator.js";
+import type {
+  LoginInput,
+  RegisterInput,
+  UserResponse,
+} from "../validators/auth.validator.js";
 
 export class AuthService {
   /**
    * Register a new user
    */
-  static async register(data: RegisterInput): Promise<{ user: UserResponse; token: string }> {
+  static async register(
+    data: RegisterInput,
+  ): Promise<{ user: UserResponse; token: string }> {
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email: data.email },

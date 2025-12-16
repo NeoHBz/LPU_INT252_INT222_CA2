@@ -19,10 +19,10 @@ model User {
   updatedAt DateTime @updatedAt
 
   // Relations
-  activities            Activity[]
-  sleepConfiguration    SleepConfiguration?
-  userPreferences       UserPreferences?
-  generatedTimetables   GeneratedTimetable[]
+  activities          Activity[]
+  sleepConfiguration  SleepConfiguration?
+  userPreferences     UserPreferences?
+  generatedTimetables GeneratedTimetable[]
 
   @@map("users")
 }
@@ -40,10 +40,10 @@ model Activity {
   updatedAt      DateTime     @updatedAt
 
   // Relations
-  user                     User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  fixedSchedules           FixedActivitySchedule[]
-  flexibleConfig           FlexibleActivityConfig?
-  timetableSlots           TimetableSlot[]
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fixedSchedules FixedActivitySchedule[]
+  flexibleConfig FlexibleActivityConfig?
+  timetableSlots TimetableSlot[]
 
   @@map("activities")
 }
@@ -53,8 +53,8 @@ model FixedActivitySchedule {
   id         String    @id @default(auto()) @map("_id") @db.ObjectId
   activityId String    @db.ObjectId
   dayOfWeek  DayOfWeek
-  startTime  String    // Format: "HH:mm"
-  endTime    String    // Format: "HH:mm"
+  startTime  String // Format: "HH:mm"
+  endTime    String // Format: "HH:mm"
 
   // Relations
   activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
@@ -67,7 +67,7 @@ model FlexibleActivityConfig {
   id              String        @id @default(auto()) @map("_id") @db.ObjectId
   activityId      String        @unique @db.ObjectId
   priority        PriorityLevel
-  minimumDuration Int           // In minutes
+  minimumDuration Int // In minutes
 
   // Relations
   activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
@@ -77,13 +77,13 @@ model FlexibleActivityConfig {
 
 // Sleep Configuration
 model SleepConfiguration {
-  id                 String         @id @default(auto()) @map("_id") @db.ObjectId
-  userId             String         @unique @db.ObjectId
-  minimumSleepHours  Float
-  wakeUpBehavior     WakeUpBehavior
-  fixedWakeTime      String?        // Format: "HH:mm", nullable
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  id                String         @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String         @unique @db.ObjectId
+  minimumSleepHours Float
+  wakeUpBehavior    WakeUpBehavior
+  fixedWakeTime     String? // Format: "HH:mm", nullable
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -93,14 +93,14 @@ model SleepConfiguration {
 
 // User Preferences
 model UserPreferences {
-  id                        String          @id @default(auto()) @map("_id") @db.ObjectId
-  userId                    String          @unique @db.ObjectId
-  schedulingMode            SchedulingMode  @default(Balanced)
-  maxContinuousWorkMinutes  Int             @default(180)
-  preferredHighEnergyStart  String          @default("08:00") // Format: "HH:mm"
-  preferredHighEnergyEnd    String          @default("12:00") // Format: "HH:mm"
-  createdAt                 DateTime        @default(now())
-  updatedAt                 DateTime        @updatedAt
+  id                       String         @id @default(auto()) @map("_id") @db.ObjectId
+  userId                   String         @unique @db.ObjectId
+  schedulingMode           SchedulingMode @default(Balanced)
+  maxContinuousWorkMinutes Int            @default(180)
+  preferredHighEnergyStart String         @default("08:00") // Format: "HH:mm"
+  preferredHighEnergyEnd   String         @default("12:00") // Format: "HH:mm"
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
 
   // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -110,11 +110,11 @@ model UserPreferences {
 
 // Generated Timetable
 model GeneratedTimetable {
-  id            String          @id @default(auto()) @map("_id") @db.ObjectId
-  userId        String          @db.ObjectId
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @db.ObjectId
   weekStartDate DateTime
-  generatedAt   DateTime        @default(now())
-  isActive      Boolean         @default(true)
+  generatedAt   DateTime @default(now())
+  isActive      Boolean  @default(true)
 
   // Relations
   user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -125,15 +125,15 @@ model GeneratedTimetable {
 
 // Timetable Slot
 model TimetableSlot {
-  id           String       @id @default(auto()) @map("_id") @db.ObjectId
-  timetableId  String       @db.ObjectId
-  activityId   String?      @db.ObjectId // Nullable for sleep blocks
-  dayOfWeek    DayOfWeek
-  startTime    String       // Format: "HH:mm"
-  endTime      String       // Format: "HH:mm"
-  isLocked     Boolean      @default(false)
-  slotType     SlotType
-  reasoning    String?      // For explainability
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  timetableId String    @db.ObjectId
+  activityId  String?   @db.ObjectId // Nullable for sleep blocks
+  dayOfWeek   DayOfWeek
+  startTime   String // Format: "HH:mm"
+  endTime     String // Format: "HH:mm"
+  isLocked    Boolean   @default(false)
+  slotType    SlotType
+  reasoning   String? // For explainability
 
   // Relations
   timetable GeneratedTimetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
