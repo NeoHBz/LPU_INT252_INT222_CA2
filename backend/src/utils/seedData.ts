@@ -1,4 +1,4 @@
-import { ACTIVITY_COLORS } from "../constants/colors";
+import { ACTIVITY_COLORS } from "../constants/colors.js";
 
 const RAW_SEED_DATA = [
     // --- Morning Routine (Daily) ---
