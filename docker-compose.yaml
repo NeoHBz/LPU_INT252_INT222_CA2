@@ -4,8 +4,11 @@ services:
     container_name: timetable_database
     ports:
       - "27017:27017"
-    command: 
+    command:
       - "mongod"
+      - "--replSet"
+      - "rs0"
+      - "--bind_ip_all"
       - "--quiet"
       - "--wiredTigerEngineConfigString"
       - "verbose=[checkpoint_progress=0,recovery_progress=0,compact_progress=0]"
