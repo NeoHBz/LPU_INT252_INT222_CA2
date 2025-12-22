@@ -4,7 +4,12 @@ services:
     container_name: timetable_database
     ports:
       - "27017:27017"
-    command: ["mongod", "--wiredTigerEngineConfigString", "verbose=[]"]
+    command: 
+      - "mongod"
+      - "--quiet"
+      - "--logLevel=0"
+      - "--wiredTigerEngineConfigString"
+      - "verbose=[checkpoint_progress=0,recovery_progress=0,compact_progress=0]"
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: adminpassword
