@@ -11,7 +11,36 @@ import timetableRoutes from "./routes/timetable.routes.js";
 const app: Express = express();
 
 // Middleware
-app.use(cors({ origin: config.corsOrigin }));
+const corsOptions = {
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    // Allow non-browser or same-origin requests
+    if (!origin) return callback(null, true);
+
+    if (config.corsOrigin === "localhost:*") {
+      if (/^http:\/\/localhost(:\d+)?$/.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    }
+
+    if (Array.isArray(config.corsOrigin)) {
+      if (config.corsOrigin.includes(origin)) return callback(null, true);
+      if (
+        config.corsOrigin.includes("localhost:*") &&
+        /^http:\/\/localhost(:\d+)?$/.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    }
+
+    if (config.corsOrigin === origin) return callback(null, true);
+
+    return callback(new Error("Not allowed by CORS"));
+  },
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

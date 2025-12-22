@@ -71,7 +71,7 @@ services:
       DATABASE_URL: mongodb://admin:adminpassword@mongodb:27017/timetable_generator?authSource=admin
       JWT_SECRET: change_me_now_12345
       JWT_EXPIRES_IN: 7d
-      CORS_ORIGIN: http://localhost:5173
+      CORS_ORIGIN: localhost:*,https://int222.neohbz.com
     volumes:
       - ./backend:/opt/app
     command: >-

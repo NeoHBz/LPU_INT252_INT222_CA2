@@ -3,13 +3,29 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+const corsOriginSchema = z.preprocess((val) => {
+  if (typeof val === "string") {
+    const parts = val
+      .split(",")
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (parts.length > 1) return parts;
+    return parts[0] ?? val;
+  }
+  return val;
+}, z.union([
+  z.string().url(),
+  z.literal("localhost:*"),
+  z.array(z.union([z.string().url(), z.literal("localhost:*")])).nonempty(),
+]));
+
 const configSchema = z.object({
   port: z.string().default("8513"),
   nodeEnv: z.enum(["development", "production", "test"]).default("development"),
   databaseUrl: z.string().url(),
   jwtSecret: z.string().min(10),
   jwtExpiresIn: z.string().default("7d"),
-  corsOrigin: z.string().url(),
+  corsOrigin: corsOriginSchema,
 });
 
 type Config = z.infer<typeof configSchema>;
