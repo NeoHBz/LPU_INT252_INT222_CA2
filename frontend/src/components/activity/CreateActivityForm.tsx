@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Clock, RotateCcw } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { PRESET_ICONS, IconMap, ACTIVITY_DEFAULT_ICONS } from "~/utils/icons";
 
 import { Button } from "~/components/ui/button";
@@ -29,7 +29,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover
 import { cn } from "~/lib/utils";
 
 import { Switch } from "~/components/ui/switch";
-import { useCreateActivityMutation } from "~/store/api/activityApi";
+import {
+    useCreateActivityMutation,
+    useGetActivityQuery,
+    useUpdateActivityMutation,
+} from "~/store/api/activityApi";
 import { useGenerateTimetableMutation } from "~/store/api/timetableApi";
 // import { useToast } from "~/store/hooks"; // We'll implement a simple toast hook later or use alert for now if missing
 
@@ -154,7 +158,17 @@ const defaultValues: Partial<FormValues> = {
 
 export function CreateActivityForm() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const editId = searchParams.get("editId");
+    const isEdit = Boolean(editId);
+
+    const { data: activityData, isLoading: loadingActivity } = useGetActivityQuery(
+        editId || "",
+        { skip: !editId },
+    );
+
     const [createActivity, { isLoading }] = useCreateActivityMutation();
+    const [updateActivity, { isLoading: isUpdating }] = useUpdateActivityMutation();
     const [generateTimetable] = useGenerateTimetableMutation();
 
     const form = useForm<FormValues>({
@@ -167,6 +181,40 @@ export function CreateActivityForm() {
     const isFixed = form.watch("isFixed");
     const repeatDays = form.watch("repeatDays");
     const activityType = form.watch("activityType");
+
+    useEffect(() => {
+        if (!isEdit || !activityData?.activity) return;
+        const a = activityData.activity;
+        const mapped: FormValues = {
+            name: a.name,
+            activityType: a.activityType as any,
+            energyRequired: a.energyRequired as any,
+            isFixed: a.isFixed,
+            repeatDays: a.repeatDays as any,
+            color: a.color || defaultValues.color,
+            icon: a.icon || defaultValues.icon,
+            fixedSchedules: a.isFixed
+                ? a.fixedSchedules?.map((s) => ({
+                      dayOfWeek: s.dayOfWeek as any,
+                      startTime: s.startTime,
+                      endTime: s.endTime,
+                  })) || []
+                : [],
+            flexibleConfig: !a.isFixed
+                ? a.flexibleConfig
+                    ? {
+                          priority: a.flexibleConfig.priority as any,
+                          minimumDuration: a.flexibleConfig.minimumDuration,
+                      }
+                    : {
+                          priority: "Medium",
+                          minimumDuration: 60,
+                      }
+                : undefined,
+        };
+
+        form.reset(mapped);
+    }, [isEdit, activityData, form]);
 
     // Auto-select icon on type change
     useEffect(() => {
@@ -193,27 +241,32 @@ export function CreateActivityForm() {
 
     async function onSubmit(data: FormValues) {
         try {
-            await createActivity({
-                ...data,
-                // Cast types to match backend expectations exactly
-                activityType: data.activityType as any,
-                repeatDays: data.repeatDays as any,
-                energyRequired: data.energyRequired as any,
-                color: data.color,
-                icon: data.icon,
-                fixedSchedules: data.isFixed
-                    ? data.fixedSchedules?.map((s) => ({
-                          ...s,
-                          dayOfWeek: s.dayOfWeek as any,
-                      }))
-                    : undefined,
-                flexibleConfig: !data.isFixed
-                    ? {
-                          ...data.flexibleConfig!,
-                          priority: data.flexibleConfig!.priority as any,
-                      }
-                    : undefined,
-            }).unwrap();
+        const payload = {
+            ...data,
+            activityType: data.activityType as any,
+            repeatDays: data.repeatDays as any,
+            energyRequired: data.energyRequired as any,
+            color: data.color,
+            icon: data.icon,
+            fixedSchedules: data.isFixed
+                ? data.fixedSchedules?.map((s) => ({
+                      ...s,
+                      dayOfWeek: s.dayOfWeek as any,
+                  }))
+                : undefined,
+            flexibleConfig: !data.isFixed
+                ? {
+                      ...data.flexibleConfig!,
+                      priority: data.flexibleConfig!.priority as any,
+                  }
+                : undefined,
+        };
+
+        if (isEdit && editId) {
+            await updateActivity({ id: editId, data: payload }).unwrap();
+        } else {
+            await createActivity(payload).unwrap();
+        }
 
             try {
                 // Auto-regenerate timetable
@@ -639,8 +692,14 @@ export function CreateActivityForm() {
                     >
                         Cancel
                     </Button>
-                    <Button type="submit" disabled={isLoading}>
-                        {isLoading ? "Creating..." : "Create Activity"}
+                    <Button type="submit" disabled={isLoading || isUpdating || loadingActivity}>
+                        {isEdit
+                            ? isUpdating || loadingActivity
+                                ? "Saving..."
+                                : "Save Changes"
+                            : isLoading
+                                ? "Creating..."
+                                : "Create Activity"}
                     </Button>
                 </div>
             </form>

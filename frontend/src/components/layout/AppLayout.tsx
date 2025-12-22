@@ -39,7 +39,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white text-slate-900">
       <header className="sticky top-0 z-30 backdrop-blur bg-white/80 border-b border-slate-200">
-        <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
+        <div className="w-full px-4 md:px-6 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-gradient-to-br from-emerald-500 to-cyan-500 text-white grid place-items-center font-bold">
               {user?.name ? user.name.charAt(0).toUpperCase() : "?"}
@@ -109,7 +109,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="w-full px-4 md:px-6 py-8">
         <Card className="border-0 shadow-none">
           <div className="p-0 md:p-2">
             {isFetching ? <div className="text-sm text-slate-500">Syncing profile...</div> : null}

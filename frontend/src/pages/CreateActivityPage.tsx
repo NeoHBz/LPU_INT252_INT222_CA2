@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
@@ -7,6 +7,8 @@ import { CreateActivityForm } from "~/components/activity/CreateActivityForm";
 
 export function CreateActivityPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isEdit = Boolean(searchParams.get("editId"));
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
@@ -22,9 +24,11 @@ export function CreateActivityPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Create Activity</CardTitle>
+            <CardTitle>{isEdit ? "Edit Activity" : "Create Activity"}</CardTitle>
             <CardDescription>
-                Add a new activity to your timetable. It can be fixed (like classes) or flexible (like studying).
+                {isEdit
+                  ? "Update this activity and regenerate your timetable."
+                  : "Add a new activity to your timetable. It can be fixed (like classes) or flexible (like studying)."}
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -209,6 +209,7 @@ const ActivitySlot = ({
 import {
     AlertDialog,
     AlertDialogAction,
+    AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
     AlertDialogFooter,
@@ -228,6 +229,7 @@ export function TimetableGrid() {
 
     const [seedActivities, { isLoading: isSeeding }] = useSeedActivitiesMutation();
     const [now, setNow] = useState(new Date());
+    const [showPopulateConfirm, setShowPopulateConfirm] = useState(false);
 
     useEffect(() => {
         const id = setInterval(() => setNow(new Date()), 30_000);
@@ -319,7 +321,7 @@ export function TimetableGrid() {
                         timetableData.timetable.slots.length === 0) && (
                         <Button
                             variant="outline"
-                            onClick={handlePopulate}
+                            onClick={() => setShowPopulateConfirm(true)}
                             disabled={isGenerating || isSeeding}
                         >
                             {isSeeding && (
@@ -480,6 +482,30 @@ export function TimetableGrid() {
                         <AlertDialogAction onClick={() => setShowSuccessDialog(false)}>
                             Awesome!
                         </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog open={showPopulateConfirm} onOpenChange={setShowPopulateConfirm}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Populate demo data?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This will insert sample activities and regenerate your timetable. Existing activities remain; new demo data may be added alongside.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogAction
+                            onClick={async () => {
+                                setShowPopulateConfirm(false);
+                                await handlePopulate();
+                            }}
+                        >
+                            Yes, populate
+                        </AlertDialogAction>
+                        <AlertDialogCancel onClick={() => setShowPopulateConfirm(false)}>
+                            Cancel
+                        </AlertDialogCancel>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
