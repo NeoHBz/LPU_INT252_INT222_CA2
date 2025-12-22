@@ -2,7 +2,13 @@ import type { Response, NextFunction } from "express";
 
 import type { AuthRequest } from "../middleware/auth.middleware.js";
 import { AuthService } from "../services/auth.service.js";
-import type { LoginInput, RegisterInput } from "../validators/auth.validator.js";
+import { UnauthorizedError } from "../utils/errors.js";
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+  UpdateProfileInput,
+} from "../validators/auth.validator.js";
 
 /**
  * Register a new user
@@ -58,12 +64,62 @@ export const getCurrentUser = async (
 ): Promise<void> => {
   try {
     if (!req.user) {
-      throw new Error("User not authenticated");
+      throw new UnauthorizedError("User not authenticated");
     }
 
     const user = await AuthService.getUserById(req.user.userId);
 
     res.status(200).json({
+      user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Update current user's profile (display name)
+ */
+export const updateProfile = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      throw new UnauthorizedError("User not authenticated");
+    }
+
+    const data: UpdateProfileInput = req.body;
+    const user = await AuthService.updateProfile(req.user.userId, data);
+
+    res.status(200).json({
+      message: "Profile updated successfully",
+      user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Change current user's password
+ */
+export const changePassword = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      throw new UnauthorizedError("User not authenticated");
+    }
+
+    const data: ChangePasswordInput = req.body;
+    const user = await AuthService.changePassword(req.user.userId, data);
+
+    res.status(200).json({
+      message: "Password updated successfully",
       user,
     });
   } catch (error) {

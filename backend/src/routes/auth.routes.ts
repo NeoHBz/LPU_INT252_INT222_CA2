@@ -3,7 +3,12 @@ import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { validateRequest } from "../middleware/validate.middleware.js";
-import { loginSchema, registerSchema } from "../validators/auth.validator.js";
+import {
+	changePasswordSchema,
+	loginSchema,
+	registerSchema,
+	updateProfileSchema,
+} from "../validators/auth.validator.js";
 
 const router = Router();
 
@@ -27,6 +32,30 @@ router.post("/login", validateRequest(loginSchema), authController.login);
  * @access  Private
  */
 router.get("/me", authenticate, authController.getCurrentUser);
+
+/**
+ * @route   PUT /api/auth/profile
+ * @desc    Update current user's profile
+ * @access  Private
+ */
+router.put(
+	"/profile",
+	authenticate,
+	validateRequest(updateProfileSchema),
+	authController.updateProfile,
+);
+
+/**
+ * @route   PUT /api/auth/password
+ * @desc    Change current user's password
+ * @access  Private
+ */
+router.put(
+	"/password",
+	authenticate,
+	validateRequest(changePasswordSchema),
+	authController.changePassword,
+);
 
 /**
  * @route   POST /api/auth/logout

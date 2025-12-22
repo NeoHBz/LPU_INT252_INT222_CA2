@@ -5,8 +5,10 @@ import { config } from "../config/index.js";
 import prisma from "../config/database.js";
 import { UnauthorizedError, ValidationError } from "../utils/errors.js";
 import type {
+  ChangePasswordInput,
   LoginInput,
   RegisterInput,
+  UpdateProfileInput,
   UserResponse,
 } from "../validators/auth.validator.js";
 
@@ -106,6 +108,64 @@ export class AuthService {
       email: user.email,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+    };
+  }
+
+  /**
+   * Update user profile (currently only display name)
+   */
+  static async updateProfile(
+    userId: string,
+    data: UpdateProfileInput,
+  ): Promise<UserResponse> {
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: { name: data.name },
+    });
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+  }
+
+  /**
+   * Change user password
+   */
+  static async changePassword(
+    userId: string,
+    data: ChangePasswordInput,
+  ): Promise<UserResponse> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new UnauthorizedError("User not found");
+    }
+
+    const isPasswordValid = await bcrypt.compare(data.currentPassword, user.password);
+
+    if (!isPasswordValid) {
+      throw new ValidationError("Current password is incorrect");
+    }
+
+    const newHashedPassword = await bcrypt.hash(data.newPassword, 10);
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: { password: newHashedPassword },
+    });
+
+    return {
+      id: updatedUser.id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      createdAt: updatedUser.createdAt,
+      updatedAt: updatedUser.updatedAt,
     };
   }
 
