@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const configSchema = z.object({
-  port: z.string().default("5000"),
+  port: z.string().default("8513"),
   nodeEnv: z.enum(["development", "production", "test"]).default("development"),
   databaseUrl: z.string().url(),
   jwtSecret: z.string().min(10),
