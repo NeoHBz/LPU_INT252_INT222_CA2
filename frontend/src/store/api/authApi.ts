@@ -1,8 +1,10 @@
 import { api } from "./baseApi";
 import type {
   AuthResponse,
+  ChangePasswordRequest,
   LoginRequest,
   RegisterRequest,
+  UpdateProfileRequest,
   User,
 } from "~/types/auth";
 
@@ -28,6 +30,22 @@ export const authApi = api.injectEndpoints({
       query: () => "/api/auth/me",
       providesTags: ["User"],
     }),
+    updateProfile: builder.mutation<{ message: string; user: User }, UpdateProfileRequest>({
+      query: (body) => ({
+        url: "/api/auth/profile",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    changePassword: builder.mutation<{ message: string; user: User }, ChangePasswordRequest>({
+      query: (body) => ({
+        url: "/api/auth/password",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["User"],
+    }),
     logout: builder.mutation<{ message: string }, void>({
       query: () => ({
         url: "/api/auth/logout",
@@ -42,5 +60,7 @@ export const {
   useRegisterMutation,
   useLoginMutation,
   useGetCurrentUserQuery,
+  useUpdateProfileMutation,
+  useChangePasswordMutation,
   useLogoutMutation,
 } = authApi;

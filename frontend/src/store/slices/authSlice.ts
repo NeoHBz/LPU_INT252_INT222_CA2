@@ -27,6 +27,10 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       localStorage.setItem("auth_token", action.payload.token);
     },
+    setUser: (state, action: PayloadAction<User>) => {
+      state.user = action.payload;
+      state.isAuthenticated = !!state.token;
+    },
     clearCredentials: (state) => {
       state.user = null;
       state.token = null;
@@ -36,5 +40,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, clearCredentials } = authSlice.actions;
+export const { setCredentials, setUser, clearCredentials } = authSlice.actions;
 export default authSlice.reducer;
