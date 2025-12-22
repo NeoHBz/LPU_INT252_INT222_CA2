@@ -31,18 +31,18 @@ services:
       JWT_EXPIRES_IN: 7d
       CORS_ORIGIN: http://localhost:5173
     volumes:
-      - ./backend/artifacts:/opt/artifacts:ro
+      - ./backend:/opt/app
     command: >-
       bash -lc "
         set -e;
         export DEBIAN_FRONTEND=noninteractive;
         apt-get update;
-        apt-get install -y unzip openssl;
-        rm -rf /opt/app;
-        mkdir -p /opt/app;
-        unzip -o /opt/artifacts/backend.zip -d /opt/app;
+        apt-get install -y openssl;
         rm -rf /var/lib/apt/lists/*;
         cd /opt/app;
+        npm install;
+        npm run build;
+        npm prune --production;
         node dist/index.js
       "
     depends_on:
