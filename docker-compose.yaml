@@ -4,20 +4,21 @@ services:
     container_name: timetable_database
     ports:
       - "27017:27017"
-    command:
-      - "mongod"
-      - "--replSet"
-      - "rs0"
-      - "--bind_ip_all"
-      - "--quiet"
-      - "--wiredTigerEngineConfigString"
-      - "verbose=[checkpoint_progress=0,recovery_progress=0,compact_progress=0]"
+    command: >-
+      sh -c "chmod 600 /data/configdb/keyfile && exec mongod
+      --replSet rs0
+      --bind_ip_all
+      --auth
+      --keyFile /data/configdb/keyfile
+      --quiet
+      --wiredTigerEngineConfigString verbose=[checkpoint_progress=0,recovery_progress=0,compact_progress=0]"
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: adminpassword
       MONGO_INITDB_DATABASE: timetable_generator
     volumes:
       - ./mongodb/data:/data/db
+      - ./mongodb/keyfile:/data/configdb/keyfile:ro
     restart: unless-stopped
     # healthcheck:
     #   test: ["CMD-SHELL", "mongosh --quiet -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --authenticationDatabase admin --eval 'db.adminCommand({ ping: 1 })' || exit 1"]
