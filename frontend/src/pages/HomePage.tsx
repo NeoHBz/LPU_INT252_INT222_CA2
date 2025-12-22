@@ -31,6 +31,11 @@ export function HomePage() {
   const activityCount = activitiesData?.activities?.length ?? 0;
   const hasTimetable = !!timetableData?.timetable;
 
+  const gradientStyle = {
+    backgroundSize: "200% 200%",
+    animation: "gradientShift 14s ease-in-out infinite",
+  } as const;
+
   const dayIndexMap: Record<string, number> = {
     Sunday: 0,
     Monday: 1,
@@ -125,7 +130,10 @@ export function HomePage() {
 
   return (
     <div className="space-y-6 m-4">
-      <div className="rounded-2xl bg-gradient-to-br from-emerald-500 via-cyan-500 to-sky-500 text-white p-6 shadow-xl">
+      <div
+        className="rounded-2xl bg-gradient-to-br from-[#696eff] via-[#bf0fff] to-[#f8acff] text-white p-6 shadow-xl"
+        style={gradientStyle}
+      >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm">
@@ -273,6 +281,13 @@ export function HomePage() {
           </CardContent>
         </Card>
       </div>
+      <style>{`
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+      `}</style>
     </div>
   );
 }

@@ -1,18 +1,15 @@
 // import { SEED_DATA } from "~/utils/seedData";
 import { getActivityColor } from "~/utils/visuals";
+import { Plus, RefreshCcw } from "lucide-react";
+
 import { useSeedActivitiesMutation } from "~/store/api/activityApi";
 import {
     useGetCurrentTimetableQuery,
     useGenerateTimetableMutation,
 } from "~/store/api/timetableApi";
 import { useEffect, useMemo, useState } from "react";
-import {
-    parse,
-    differenceInMinutes,
-    setHours,
-    setMinutes,
-    format,
-} from "date-fns";
+import { useNavigate } from "react-router-dom";
+import { parse, differenceInMinutes, setHours, setMinutes, format } from "date-fns";
 import { Loader2, Zap } from "lucide-react";
 
 import { cn } from "~/lib/utils";
@@ -227,6 +224,8 @@ export function TimetableGrid() {
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
     const [addedCount, setAddedCount] = useState(0);
 
+    const navigate = useNavigate();
+
     const [seedActivities, { isLoading: isSeeding }] = useSeedActivitiesMutation();
     const [now, setNow] = useState(new Date());
 
@@ -308,11 +307,11 @@ export function TimetableGrid() {
         <Card className="w-full">
             <CardHeader className="flex flex-row items-center justify-between">
                 <div className="space-y-1">
-                    <CardTitle>Weekly Schedule</CardTitle>
+                    <CardTitle>Timetable</CardTitle>
                     <CardDescription>
                         {timetableData?.timetable
-                            ? "Your generated plan for this week."
-                            : "No active timetable found."}
+                            ? "Your weekly schedule at a glance."
+                            : "Generate a timetable to get started."}
                     </CardDescription>
                 </div>
                 <div className="flex gap-2">
@@ -330,6 +329,11 @@ export function TimetableGrid() {
                         </Button>
                     )}
 
+                    <Button variant="outline" onClick={() => navigate("/activities/new")}>
+                        <Plus className="h-4" />
+                        Add Activity
+                    </Button>
+
                     {!timetableData?.timetable ? (
                         <Button
                             onClick={() => generateTimetable()}
@@ -346,8 +350,10 @@ export function TimetableGrid() {
                             onClick={() => generateTimetable()}
                             disabled={isGenerating}
                         >
-                            {isGenerating && (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {isGenerating ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <RefreshCcw />
                             )}
                             Regenerate
                         </Button>
@@ -384,7 +390,7 @@ export function TimetableGrid() {
                                         className={cn(
                                             "p-3 border-r last:border-r-0 text-center text-sm font-semibold",
                                             day === todayLabel &&
-                                                "bg-emerald-50 text-emerald-700 border-emerald-100",
+                                                "bg-emerald-900/5 text-emerald-800 border-emerald-200",
                                         )}
                                     >
                                         {day.slice(0, 3)}
@@ -428,7 +434,7 @@ export function TimetableGrid() {
                                         className={
                                             "col-span-1 border-r border-muted/30 last:border-r-0 relative bg-background" +
                                             (day === todayLabel
-                                                ? " bg-emerald-500/20 ring-1 ring-inset ring-emerald-200/70"
+                                                ? " bg-emerald-900/5 ring-1 ring-inset ring-emerald-200/70"
                                                 : "")
                                         }
                                     >
