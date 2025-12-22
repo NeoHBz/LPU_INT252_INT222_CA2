@@ -42,7 +42,7 @@ export function AppLayout() {
         <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-gradient-to-br from-emerald-500 to-cyan-500 text-white grid place-items-center font-bold">
-              T
+              {user?.name ? user.name.charAt(0).toUpperCase() : "?"}
             </div>
             <div>
               <p className="text-sm text-slate-500">Logged in as</p>

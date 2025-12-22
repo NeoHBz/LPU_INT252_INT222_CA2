@@ -17,7 +17,7 @@ export function HomePage() {
   const nextSlot = timetableData?.timetable?.slots?.[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 m-4">
       <div className="rounded-2xl bg-gradient-to-br from-emerald-500 via-cyan-500 to-sky-500 text-white p-6 shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-2">

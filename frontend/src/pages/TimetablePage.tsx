@@ -11,7 +11,7 @@ export function TimetablePage() {
   const [generateTimetable, { isLoading }] = useGenerateTimetableMutation();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 m-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="space-y-1">
