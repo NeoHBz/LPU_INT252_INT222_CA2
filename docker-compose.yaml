@@ -5,13 +5,12 @@ services:
     ports:
       - "27017:27017"
     command: >-
-      sh -c "exec mongod
-      --replSet rs0
-      --bind_ip_all
-      --auth
-      --keyFile /data/configdb/keyfile
-      --quiet
-      --wiredTigerEngineConfigString verbose=[checkpoint_progress=0,recovery_progress=0,compact_progress=0]"
+      sh -c "
+        cp /data/configdb/keyfile /data/keyfile.pem && 
+        chmod 400 /data/keyfile.pem && 
+        chown 999:999 /data/keyfile.pem && 
+        exec mongod --replSet rs0 --bind_ip_all --auth --keyFile /data/keyfile.pem --quiet
+      "
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: adminpassword
@@ -20,11 +19,6 @@ services:
       - ./mongodb/data:/data/db
       - ./mongodb/keyfile:/data/configdb/keyfile:ro
     restart: unless-stopped
-    # healthcheck:
-    #   test: ["CMD-SHELL", "mongosh --quiet -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --authenticationDatabase admin --eval 'db.adminCommand({ ping: 1 })' || exit 1"]
-    #   interval: 10s
-    #   timeout: 5s
-    #   retries: 5
     networks:
       - nginx_proxy_shared
 
