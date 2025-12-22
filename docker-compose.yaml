@@ -36,7 +36,7 @@ services:
         npm run build;
         npm prune --production;
         mkdir -p artifacts;
-        rm -f artifacts/backend.zip;
+        rm -rf artifacts/backend.zip;
         zip -qr artifacts/backend.zip dist node_modules package.json package-lock.json prisma;
         rm -rf /var/lib/apt/lists/*;
       "
