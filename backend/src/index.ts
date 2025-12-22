@@ -15,14 +15,49 @@ app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health check route
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() });
+// Health check route with verbose diagnostics
+app.get("/health", async (_req, res) => {
+  const memory = process.memoryUsage();
+
+  try {
+    const dbPingStart = Date.now();
+    await prisma.$runCommandRaw({ ping: 1 });
+    const dbPingMs = Date.now() - dbPingStart;
+
+    res.json({
+      status: "ok",
+      message: "Service healthy",
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.round(process.uptime()),
+      environment: config.nodeEnv,
+      port: config.port,
+      database: {
+        internalUrl: config.databaseUrl,
+        type: "MongoDB",
+        status: "connected",
+        pingMs: dbPingMs
+      },
+      memory: {
+        rssMb: Math.round((memory.rss / 1024 / 1024) * 100) / 100,
+        heapUsedMb: Math.round((memory.heapUsed / 1024 / 1024) * 100) / 100,
+        heapTotalMb: Math.round((memory.heapTotal / 1024 / 1024) * 100) / 100,
+      },
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("Health check failed:", message);
+
+    res.status(500).json({
+      status: "error",
+      message,
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
-// Routes
+// Root route
 app.get("/", (_req, res) => {
-  res.json({ message: "Smart Timetable Generator API" });
+  res.send("Server is running");
 });
 
 // API Routes
