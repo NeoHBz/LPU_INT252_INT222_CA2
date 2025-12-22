@@ -38,6 +38,9 @@ model Activity {
   repeatDays     DayOfWeek[]
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
+  color          String?      // Hex code for activity color
+  icon           String?      // Lucide icon name
+  description    String?      // Additional details (e.g., Room No, Full Subject Name)
 
   // Relations
   user           User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -153,6 +156,7 @@ enum ActivityType {
   GettingReady
   Movies
   Custom
+  LifeStyle
 }
 
 enum EnergyLevel {

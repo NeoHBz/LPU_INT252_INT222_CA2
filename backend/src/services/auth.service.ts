@@ -113,8 +113,8 @@ export class AuthService {
    * Generate JWT token
    */
   private static generateToken(userId: string): string {
-    return jwt.sign({ userId }, config.jwtSecret, {
-      expiresIn: config.jwtExpiresIn,
+    return jwt.sign({ userId }, config.jwtSecret as any, {
+      expiresIn: config.jwtExpiresIn as any,
     });
   }
 

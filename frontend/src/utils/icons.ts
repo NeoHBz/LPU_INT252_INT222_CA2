@@ -1,0 +1,78 @@
+import {
+    Book,
+    BookOpen,
+    Dumbbell,
+    Code,
+    Coffee,
+    Briefcase,
+    Music,
+    Utensils,
+    Gamepad2,
+    Bed,
+    Sun,
+    Moon,
+    Tv,
+    ShowerHead,
+    Calculator,
+    Database,
+    Cpu,
+    Layout,
+    GitGraph,
+    type LucideIcon,
+} from "lucide-react";
+
+export const PRESET_ICONS = [
+    "Book",
+    "Dumbbell",
+    "Code",
+    "Coffee",
+    "Briefcase",
+    "Music",
+    "Utensils",
+    "Gamepad2",
+    "Bed",
+    "Sun",
+    "Moon",
+    "Tv",
+    "ShowerHead",
+    "Calculator",
+    "Database",
+    "Cpu",
+    "Layout",
+    "GitGraph",
+] as const;
+
+export const IconMap: Record<string, LucideIcon> = {
+    Book: BookOpen, // Using BookOpen for better visibility
+    Dumbbell,
+    Code,
+    Coffee,
+    Briefcase,
+    Music,
+    Utensils,
+    Gamepad2,
+    Bed,
+    Sun,
+    Moon,
+    Tv,
+    ShowerHead,
+    Calculator,
+    Database,
+    Cpu,
+    Layout,
+    GitGraph,
+};
+
+// Mapping of Activity Type to Default Icon
+export const ACTIVITY_DEFAULT_ICONS: Record<string, string> = {
+    Classes: "Book",
+    Studying: "Book",
+    Coding: "Code",
+    Gaming: "Gamepad2",
+    Exercise: "Dumbbell",
+    Shower: "ShowerHead",
+    GettingReady: "Sun",
+    Movies: "Tv",
+    LifeStyle: "Sun",
+    Custom: "Briefcase", // Default fallback
+};

@@ -5,10 +5,10 @@ import { AppError } from "../utils/errors.js";
 
 export const errorHandler = (
   err: Error,
-  req: Request,
+  _req: Request,
   res: Response,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  next: NextFunction,
+  _next: NextFunction,
 ) => {
   // Handle Zod validation errors
   if (err instanceof ZodError) {

@@ -5,6 +5,8 @@ import { config } from "./config/index.js";
 import prisma from "./config/database.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
+import activityRoutes from "./routes/activity.routes.js";
+import timetableRoutes from "./routes/timetable.routes.js";
 
 const app: Express = express();
 
@@ -14,17 +16,19 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Health check route
-app.get("/health", (req, res) => {
+app.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
 // Routes
-app.get("/", (req, res) => {
+app.get("/", (_req, res) => {
   res.json({ message: "Smart Timetable Generator API" });
 });
 
 // API Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/activities", activityRoutes);
+app.use("/api/timetable", timetableRoutes);
 
 // Error handler (must be last)
 app.use(errorHandler);

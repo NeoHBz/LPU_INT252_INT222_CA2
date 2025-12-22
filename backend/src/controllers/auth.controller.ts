@@ -75,7 +75,7 @@ export const getCurrentUser = async (
  * Logout user (client-side token removal)
  */
 export const logout = async (
-  req: AuthRequest,
+  _req: AuthRequest,
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
