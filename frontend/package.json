@@ -1,8 +1,9 @@
 {
-  "name": "react-vite-ui",
-  "private": true,
-  "version": "0.0.0",
+  "name": "smart_timetable_generator",
+  "private": false,
+  "version": "1.0.0",
   "type": "module",
+  "homepage": "https://int222.neohbz.com",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -53,5 +54,10 @@
   },
   "engines": {
     "node": ">=24.0.0"
+  },
+  "author": {
+    "email": "neohbz@gmail.com",
+    "name": "NeoHBz",
+    "url": "https://neohbz.com"
   }
 }
