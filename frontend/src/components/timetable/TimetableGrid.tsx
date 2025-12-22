@@ -5,8 +5,14 @@ import {
     useGetCurrentTimetableQuery,
     useGenerateTimetableMutation,
 } from "~/store/api/timetableApi";
-import { useMemo } from "react";
-import { parse, differenceInMinutes, setHours, setMinutes } from "date-fns";
+import { useEffect, useMemo, useState } from "react";
+import {
+    parse,
+    differenceInMinutes,
+    setHours,
+    setMinutes,
+    format,
+} from "date-fns";
 import { Loader2, Zap } from "lucide-react";
 
 import { cn } from "~/lib/utils";
@@ -61,7 +67,15 @@ const getSlotPosition = (startTimeStr: string, endTimeStr: string) => {
 
 import { IconMap } from "~/utils/icons";
 
-const ActivitySlot = ({ slot }: { slot: TimetableSlot }) => {
+const ActivitySlot = ({
+    slot,
+    isToday,
+    isCurrent,
+}: {
+    slot: TimetableSlot;
+    isToday: boolean;
+    isCurrent: boolean;
+}) => {
     const { top, height } = getSlotPosition(slot.startTime, slot.endTime);
     const activityColor = slot.activity?.color;
     const Icon = slot.activity?.icon ? IconMap[slot.activity.icon] : null;
@@ -93,6 +107,9 @@ const ActivitySlot = ({ slot }: { slot: TimetableSlot }) => {
                             "absolute w-[95%] left-[2.5%] rounded-md border text-xs overflow-hidden transition-all hover:z-10 hover:shadow-md cursor-pointer",
                             !activityColor && defaultColorClass,
                             isCompact ? "px-1 flex items-center" : "px-2 py-1",
+                            isToday && "shadow-inner",
+                            isCurrent &&
+                                "ring-2 ring-emerald-500/80 shadow-lg animate-[pulse_1.8s_ease-in-out_infinite]",
                         )}
                         style={{
                             top: `${top}px`,
@@ -100,6 +117,9 @@ const ActivitySlot = ({ slot }: { slot: TimetableSlot }) => {
                             backgroundColor: activityColor ? activityColor : undefined,
                             borderColor: activityColor ? "rgba(0,0,0,0.1)" : undefined,
                             color: activityColor ? "#1e293b" : undefined, // slate-800
+                            boxShadow: isCurrent
+                                ? "0 10px 30px -12px rgba(16, 185, 129, 0.6)"
+                                : undefined,
                         }}
                     >
                         {isCompact ? (
@@ -198,9 +218,6 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
-import { useState } from "react";
-
-// ... other imports
 
 export function TimetableGrid() {
     const { data: timetableData, error } = useGetCurrentTimetableQuery();
@@ -211,6 +228,12 @@ export function TimetableGrid() {
     const [addedCount, setAddedCount] = useState(0);
 
     const [seedActivities, { isLoading: isSeeding }] = useSeedActivitiesMutation();
+    const [now, setNow] = useState(new Date());
+
+    useEffect(() => {
+        const id = setInterval(() => setNow(new Date()), 30_000);
+        return () => clearInterval(id);
+    }, []);
 
     const handlePopulate = async () => {
         try {
@@ -265,6 +288,21 @@ export function TimetableGrid() {
 
         return acc;
     }, [timetableData]);
+
+    const todayLabel = format(now, "EEEE");
+    const startOfGrid = setMinutes(setHours(now, START_HOUR), 0);
+    const endOfGrid = setMinutes(setHours(now, START_HOUR + TOTAL_HOURS), 0);
+    const minutesFromStart = differenceInMinutes(now, startOfGrid);
+    const totalMinutes = differenceInMinutes(endOfGrid, startOfGrid);
+    const showNowLine = minutesFromStart >= 0 && minutesFromStart <= totalMinutes;
+    const nowLineTop = (minutesFromStart / 60) * SLOT_HEIGHT;
+
+    const isSlotCurrent = (slot: TimetableSlot) => {
+        if (slot.dayOfWeek !== todayLabel) return false;
+        const start = parse(slot.startTime, "HH:mm", now);
+        const end = parse(slot.endTime, "HH:mm", now);
+        return now >= start && now <= end;
+    };
 
     return (
         <Card className="w-full">
@@ -343,7 +381,11 @@ export function TimetableGrid() {
                                 {days.map((day) => (
                                     <div
                                         key={day}
-                                        className="p-3 border-r last:border-r-0 text-center text-sm font-semibold"
+                                        className={cn(
+                                            "p-3 border-r last:border-r-0 text-center text-sm font-semibold",
+                                            day === todayLabel &&
+                                                "bg-emerald-50 text-emerald-700 border-emerald-100",
+                                        )}
                                     >
                                         {day.slice(0, 3)}
                                     </div>
@@ -351,7 +393,7 @@ export function TimetableGrid() {
                             </div>
 
                             {/* Grid Body */}
-                            <div className="relative grid grid-cols-8 bg-muted/5 mt-2">
+                            <div className="relative grid grid-cols-8 bg-muted/5 mt-1">
                                 {/* Time Column Background */}
                                 <div className="col-span-1 border-r bg-background/50">
                                     {Array.from({ length: TOTAL_HOURS }).map((_, i) => {
@@ -359,7 +401,7 @@ export function TimetableGrid() {
                                         return (
                                             <div
                                                 key={hour}
-                                                className="h-[60px] border-b border-muted/30 text-xs text-muted-foreground p-1 text-right pr-3 relative"
+                                                className="h-[60px] border-b border-muted/30 text-xs text-muted-foreground p-1 text-right pr-3 relative mt-1"
                                             >
                                                 <span className="-top-2.5 relative bg-background/50 px-1 rounded font-variant-numeric: tabular-nums">
                                                     {hour}:00
@@ -369,11 +411,26 @@ export function TimetableGrid() {
                                     })}
                                 </div>
 
+                                {showNowLine && (
+                                    <div
+                                        className="pointer-events-none absolute left-0 right-0 z-20"
+                                        style={{ top: nowLineTop }}
+                                    >
+                                        <div className="h-px bg-emerald-500/80" />
+                                        <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/40 -mt-[5px] ml-[calc(12.5%_-_4px)]" />
+                                    </div>
+                                )}
+
                                 {/* Days Columns */}
                                 {days.map((day) => (
                                     <div
                                         key={day}
-                                        className="col-span-1 border-r border-muted/30 last:border-r-0 relative bg-background"
+                                        className={
+                                            "col-span-1 border-r border-muted/30 last:border-r-0 relative bg-background" +
+                                            (day === todayLabel
+                                                ? " bg-emerald-500/20 ring-1 ring-inset ring-emerald-200/70"
+                                                : "")
+                                        }
                                     >
                                         {/* Hour grid lines */}
                                         {Array.from({ length: TOTAL_HOURS }).map(
@@ -387,7 +444,12 @@ export function TimetableGrid() {
 
                                         {/* Events */}
                                         {slotsByDay[day]?.map((slot) => (
-                                            <ActivitySlot key={slot.id} slot={slot} />
+                                            <ActivitySlot
+                                                key={slot.id}
+                                                slot={slot}
+                                                isToday={day === todayLabel}
+                                                isCurrent={isSlotCurrent(slot)}
+                                            />
                                         ))}
                                     </div>
                                 ))}
