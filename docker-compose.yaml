@@ -19,6 +19,28 @@ services:
     networks:
       - nginx_proxy_shared
 
+  backend-builder:
+    image: node:20-bookworm-slim
+    container_name: timetable_backend_builder
+    working_dir: /workspace/backend
+    volumes:
+      - ./backend:/workspace/backend
+    command: >-
+      bash -lc "
+        set -e;
+        export DEBIAN_FRONTEND=noninteractive;
+        apt-get update;
+        apt-get install -y zip;
+        npm install;
+        npm run build;
+        npm prune --production;
+        mkdir -p artifacts;
+        zip -qr artifacts/backend.zip dist node_modules package.json package-lock.json prisma;
+        rm -rf /var/lib/apt/lists/*;
+      "
+    networks:
+      - nginx_proxy_shared
+
   backend:
     image: node:20-bookworm-slim
     container_name: timetable_backend
@@ -46,6 +68,8 @@ services:
         node dist/index.js
       "
     depends_on:
+      backend-builder:
+        condition: service_completed_successfully
       mongodb:
         condition: service_healthy
     expose:
