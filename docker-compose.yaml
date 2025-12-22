@@ -25,6 +25,7 @@ services:
     working_dir: /workspace/backend
     volumes:
       - ./backend:/workspace/backend
+      - ./backend/artifacts:/workspace/backend/artifacts
     command: >-
       bash -lc "
         set -e;
@@ -35,6 +36,7 @@ services:
         npm run build;
         npm prune --production;
         mkdir -p artifacts;
+        rm -f artifacts/backend.zip;
         zip -qr artifacts/backend.zip dist node_modules package.json package-lock.json prisma;
         rm -rf /var/lib/apt/lists/*;
       "
@@ -53,7 +55,7 @@ services:
       JWT_EXPIRES_IN: 7d
       CORS_ORIGIN: "*"
     volumes:
-      - ./backend/artifacts/backend.zip:/opt/artifacts/backend.zip:ro
+      - ./backend/artifacts:/opt/artifacts:ro
     command: >-
       bash -lc "
         set -e;
