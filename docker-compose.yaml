@@ -19,30 +19,6 @@ services:
     networks:
       - nginx_proxy_shared
 
-  backend-builder:
-    image: node:20-bookworm-slim
-    container_name: timetable_backend_builder
-    working_dir: /workspace/backend
-    volumes:
-      - ./backend:/workspace/backend
-      - ./backend/artifacts:/workspace/backend/artifacts
-    command: >-
-      bash -lc "
-        set -e;
-        export DEBIAN_FRONTEND=noninteractive;
-        apt-get update;
-        apt-get install -y zip;
-        npm install;
-        npm run build;
-        npm prune --production;
-        mkdir -p artifacts;
-        rm -rf artifacts/backend.zip;
-        zip -qr artifacts/backend.zip dist node_modules package.json package-lock.json prisma;
-        rm -rf /var/lib/apt/lists/*;
-      "
-    networks:
-      - nginx_proxy_shared
-
   backend:
     image: node:20-bookworm-slim
     container_name: timetable_backend
@@ -51,7 +27,7 @@ services:
       PORT: "8513"
       NODE_ENV: production
       DATABASE_URL: mongodb://admin:adminpassword@mongodb:27017/timetable_generator?authSource=admin
-      JWT_SECRET: change_me
+      JWT_SECRET: change_me_now_12345
       JWT_EXPIRES_IN: 7d
       CORS_ORIGIN: http://localhost:5173
     volumes:
@@ -70,8 +46,6 @@ services:
         node dist/index.js
       "
     depends_on:
-      backend-builder:
-        condition: service_completed_successfully
       mongodb:
         condition: service_started
     expose:
