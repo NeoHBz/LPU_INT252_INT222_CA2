@@ -7,7 +7,6 @@ services:
     command: 
       - "mongod"
       - "--quiet"
-      - "--logLevel=0"
       - "--wiredTigerEngineConfigString"
       - "verbose=[checkpoint_progress=0,recovery_progress=0,compact_progress=0]"
     environment:
