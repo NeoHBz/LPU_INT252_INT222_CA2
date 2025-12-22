@@ -1,0 +1,101 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: timetable_database
+    ports:
+      - "27017:27017"
+    # Fix 1: Copy/chmod keyfile to prevent permission errors.
+    # Fix 2: Added wiredTigerEngineConfigString back with '0' to silence recovery logs.
+    command: >-
+      sh -c "
+        cp /data/configdb/keyfile /data/keyfile.pem && 
+        chmod 400 /data/keyfile.pem && 
+        chown 999:999 /data/keyfile.pem && 
+        exec mongod --replSet rs0 --bind_ip_all --auth --keyFile /data/keyfile.pem --quiet --wiredTigerEngineConfigString 'verbose=[checkpoint_progress=0,recovery_progress=0,compact_progress=0]'
+      "
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: adminpassword
+      MONGO_INITDB_DATABASE: timetable_generator
+    volumes:
+      - ./mongodb/data:/data/db
+      - ./mongodb/keyfile:/data/configdb/keyfile:ro
+    restart: unless-stopped
+    networks:
+      - nginx_proxy_shared
+
+  # Fix 3: New service to auto-initialize the Replica Set
+  mongo-init:
+    image: mongo:7.0
+    container_name: timetable_db_init
+    restart: "no"
+    depends_on:
+      mongodb:
+        condition: service_started
+    command: >-
+      bash -c "
+        echo 'Waiting for MongoDB to start...'
+        until mongosh --host mongodb --eval 'quit(db.runCommand({ ping: 1 }).ok ? 0 : 1)' --quiet; do
+          sleep 2
+        done
+        echo 'MongoDB started. Initiating Replica Set...'
+        mongosh --host mongodb -u admin -p adminpassword --authenticationDatabase admin --eval '
+          try {
+            var status = rs.status();
+            if (status.ok === 0 && status.code === 94) {
+              rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongodb:27017\"}]});
+              print(\"Replica Set initialized successfully.\");
+            } else {
+              print(\"Replica Set already initialized.\");
+            }
+          } catch (e) {
+            if (e.codeName === \"NotYetInitialized\" || e.code === 94) {
+               rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongodb:27017\"}]});
+               print(\"Replica Set initialized successfully (caught error).\");
+            } else {
+               print(\"Replica Set status check: \" + e);
+            }
+          }
+        '
+      "
+    networks:
+      - nginx_proxy_shared
+
+  backend:
+    image: node:20-bullseye-slim
+    container_name: timetable_backend
+    working_dir: /opt/app
+    environment:
+      PORT: "8513"
+      NODE_ENV: production
+      DATABASE_URL: mongodb://admin:adminpassword@mongodb:27017/timetable_generator?authSource=admin
+      JWT_SECRET: change_me_now_12345
+      JWT_EXPIRES_IN: 7d
+      CORS_ORIGIN: http://localhost:5173
+    volumes:
+      - ./backend:/opt/app
+    command: >-
+      bash -lc "
+        set -e;
+        export DEBIAN_FRONTEND=noninteractive;
+        apt-get update;
+        apt-get install -y openssl;
+        rm -rf /var/lib/apt/lists/*;
+        cd /opt/app;
+        npm install --include=dev;
+        npm run build;
+        npm prune --production;
+        node dist/index.js
+      "
+    depends_on:
+      mongodb:
+        condition: service_started
+    expose:
+      - "8513"
+    restart: unless-stopped
+    networks:
+      - nginx_proxy_shared
+
+networks:
+  nginx_proxy_shared:
+    external: true
