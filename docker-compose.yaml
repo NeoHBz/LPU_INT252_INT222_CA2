@@ -1,21 +1,59 @@
 services:
   mongodb:
-    image: mongo:latest
-    container_name: timetable_mongodb
-    command: ["--replSet", "rs0", "--bind_ip_all"]
+    image: mongo:7.0
+    container_name: timetable_database
     ports:
       - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: adminpassword
+      MONGO_INITDB_DATABASE: timetable_generator
     volumes:
       - ./mongodb/data:/data/db
-      - ./mongodb/init-replica.sh:/docker-entrypoint-initdb.d/init-replica.sh
-    environment:
-      # No authentication for development with replica sets
-      MONGO_INITDB_DATABASE: timetable_generator
     restart: unless-stopped
     healthcheck:
-      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}) }" | mongosh --quiet
-      interval: 5s
-      timeout: 30s
-      start_period: 0s
-      start_interval: 1s
-      retries: 30
+      test: ["CMD-SHELL", "mongosh --quiet -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --authenticationDatabase admin --eval 'db.adminCommand({ ping: 1 })' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nginx_proxy_shared
+
+  backend:
+    image: node:20-bookworm-slim
+    container_name: timetable_backend
+    working_dir: /opt/app
+    environment:
+      PORT: "8513"
+      NODE_ENV: production
+      DATABASE_URL: mongodb://admin:adminpassword@mongodb:27017/timetable_generator?authSource=admin
+      JWT_SECRET: change_me
+      JWT_EXPIRES_IN: 7d
+      CORS_ORIGIN: "*"
+    volumes:
+      - ./backend/artifacts/backend.zip:/opt/artifacts/backend.zip:ro
+    command: >-
+      bash -lc "
+        set -e;
+        export DEBIAN_FRONTEND=noninteractive;
+        apt-get update;
+        apt-get install -y unzip;
+        rm -rf /opt/app;
+        mkdir -p /opt/app;
+        unzip -o /opt/artifacts/backend.zip -d /opt/app;
+        rm -rf /var/lib/apt/lists/*;
+        cd /opt/app;
+        node dist/index.js
+      "
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    expose:
+      - "8513"
+    restart: unless-stopped
+    networks:
+      - nginx_proxy_shared
+
+networks:
+  nginx_proxy_shared:
+    external: true
